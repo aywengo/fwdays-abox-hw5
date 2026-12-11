@@ -1,0 +1,42 @@
+# Kafka SRE demo workload: a Kafka Connect orders connector deployment paired
+# with an app.k8s.io Application so alwayson watches its Ready transitions and
+# KafkaSRERemediationWorkflow can verify safety invariants, human-in-the-loop
+# approval, Saga compensation rollback, and post-change recovery polling.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-connect-orders
+  namespace: default
+  labels:
+    app: kafka-connect-orders
+    strimzi.io/component-type: kafka-connect
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kafka-connect-orders
+  template:
+    metadata:
+      labels:
+        app: kafka-connect-orders
+        strimzi.io/component-type: kafka-connect
+    spec:
+      containers:
+        - name: kafka-connect
+          image: nginx:kafka-connect-bad-tag
+          ports:
+            - name: rest
+              containerPort: 80
+---
+apiVersion: app.k8s.io/v1beta1
+kind: Application
+metadata:
+  name: kafka-connect-orders
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: kafka-connect-orders
+  componentKinds:
+    - group: apps
+      kind: Deployment

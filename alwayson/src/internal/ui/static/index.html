@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>alwayson</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>alwayson</h1>
+    <nav id="tabs">
+      <button data-view="graph" class="active">Graph</button>
+      <button data-view="events">Events</button>
+      <button data-view="issues">Issues</button>
+      <button data-view="usage">Usage</button>
+    </nav>
+    <span id="meta"></span>
+  </header>
+  <section id="health" class="health"></section>
+  <main>
+    <div id="views">
+      <section id="view-graph" class="view active"></section>
+      <section id="view-events" class="view"></section>
+      <section id="view-issues" class="view"></section>
+      <section id="view-usage" class="view"></section>
+    </div>
+    <aside id="detail" class="detail hidden"></aside>
+    <aside id="chat" class="chat"></aside>
+  </main>
+</body>
+</html>

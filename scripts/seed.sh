@@ -23,6 +23,12 @@
 set -euo pipefail
 umask 077
 
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [ -z "${KUBECONFIG:-}" ] && [ -f "$REPO_ROOT/.local/kubeconfig-abox" ]; then
+  export KUBECONFIG="$REPO_ROOT/.local/kubeconfig-abox"
+fi
+export PATH="$REPO_ROOT/.local/bin:$REPO_ROOT/.local/ax/bin:$PATH"
+
 ATE_VERSION="${ATE_VERSION:-v1.0.1}"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -356,7 +362,7 @@ fi
 #   $IDENTITY/ids.env   ANTHROPIC_RULE, ANTHROPIC_ORG, ANTHROPIC_ACCOUNT, ANTHROPIC_WORKSPACE
 # The leader trades the key for short-lived access tokens and keeps the current
 # one in ax-system/alwayson-anthropic, which the spots' egress gateway adds.
-IDENTITY="${ALWAYSON_IDENTITY:-/workspaces/.alwayson-identity}"
+IDENTITY="${ALWAYSON_IDENTITY:-$REPO_ROOT/.local/secrets/alwayson-identity}"
 if [ ! -s "$IDENTITY/key.pem" ]; then
   ( umask 077; mkdir -p "$IDENTITY"
     openssl ecparam -name prime256v1 -genkey -noout | openssl pkcs8 -topk8 -nocrypt -out "$IDENTITY/key.pem" )

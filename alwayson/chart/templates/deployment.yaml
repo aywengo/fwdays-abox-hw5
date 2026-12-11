@@ -16,6 +16,9 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: alwayson
+      annotations:
+        alwayson.triageagent.dev/task-image: "{{ .Values.task.image }}"
+        alwayson.triageagent.dev/agent-task-sha: "{{ include (print $.Template.BasePath "/agent.yaml") . | sha256sum }}"
     spec:
       serviceAccountName: alwayson
       securityContext:
@@ -27,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: alwayson
-          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
+          image: "{{ .Values.image.repository }}{{ if .Values.image.digest }}@{{ .Values.image.digest }}{{ else }}:{{ .Values.image.tag }}{{ end }}"
           imagePullPolicy: IfNotPresent
           args:
             - --log-format=json
@@ -41,6 +44,11 @@ spec:
             # The agent itself: decision, reflection, chat and voice on Gemini.
             - --gemini
             - --gemini-auth=apikey
+            - --reflection-model={{ .Values.durable.model }}
+            - --model-limit=default=rpm:30,tpm:500000,rph:300,tph:5000000,rpd:1000,tpd:10000000
+            {{- if .Values.githubAllowOwners }}
+            - --github-allow-owners={{ .Values.githubAllowOwners }}
+            {{- end }}
             - --reflection-prompt-seed=/prompts/reflection-system-prompt.md
             - --chat-prompt-seed=/prompts/chat-system-prompt.md
             # The agent's own reflection may close an issue it sees gone.
@@ -59,6 +67,7 @@ spec:
             - --otlp-endpoint={{ .Values.durable.traces.endpoint }}
             - --otlp-token-file=/ego/OTLP_TOKEN
             - --agent-model={{ .Values.durable.model }}
+            {{- if hasPrefix "claude-" .Values.durable.model }}
             - --anthropic-identity-key=/identity/key.pem
             - --anthropic-issuer={{ .Values.durable.anthropicIssuer }}
             - --anthropic-federation-rule=$(ANTHROPIC_RULE)
@@ -66,15 +75,18 @@ spec:
             - --anthropic-service-account=$(ANTHROPIC_ACCOUNT)
             - --anthropic-workspace=$(ANTHROPIC_WORKSPACE)
             - --anthropic-egress-secret=ax-system/alwayson-anthropic
+            {{- end }}
             # The loops on Temporal; each pass is a sub-agent on ATE.
             - --spot-reflection-interval={{ .Values.durable.reflectionInterval }}
             - --reasoning-interval={{ .Values.durable.reasoningInterval }}
             - --watch-every={{ .Values.durable.watchEvery }}
             - --watch-for={{ .Values.durable.watchFor }}
+            {{- if .Values.durable.rsi.enabled }}
             # Self-correction: ego's verdicts become rules in the agents' instructions.
             - --rsi-mode={{ .Values.durable.rsi.mode }}
             - --rsi-interval={{ .Values.durable.rsi.interval }}
             - --ego-mcp-url={{ .Values.durable.rsi.egoURL }}
+            {{- end }}
             - --agent-task-template=/etc/alwayson-agent/task.yaml
             - --agent-kube-token=/kube/token
             - --agent-kube-ca=/kube/ca.crt
@@ -95,8 +107,11 @@ spec:
             - {name: RUNWAYML_API_SECRET_FILE, value: /runway/RUNWAYML_API_SECRET}
             {{- end }}
           envFrom:
+            {{- if hasPrefix "claude-" .Values.durable.model }}
             - configMapRef:
                 name: alwayson-anthropic
+                optional: true
+            {{- end }}
             - secretRef:
                 name: alwayson-xray
             - secretRef:
@@ -140,7 +155,9 @@ spec:
             - {name: kube, mountPath: /kube, readOnly: true}
             {{- if .Values.durable.enabled }}
             - {name: ego, mountPath: /ego, readOnly: true}
+            {{- if hasPrefix "claude-" .Values.durable.model }}
             - {name: identity, mountPath: /identity, readOnly: true}
+            {{- end }}
             {{- end }}
             {{- if .Values.durable.matrix.url }}
             - {name: matrix, mountPath: /matrix, readOnly: true}
@@ -177,10 +194,12 @@ spec:
           secret:
             secretName: alwayson-ego
             defaultMode: 0440
+        {{- if hasPrefix "claude-" .Values.durable.model }}
         - name: identity
           secret:
             secretName: alwayson-identity
             defaultMode: 0440
+        {{- end }}
         {{- end }}
         {{- if .Values.durable.matrix.url }}
         - name: matrix

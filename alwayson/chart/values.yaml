@@ -1,7 +1,10 @@
 image:
   repository: ghcr.io/triageagent-dev/alwayson
-  digest: sha256:22f536ff1cda47714b0e214278a2f3b513123c21a6e5866e9ac33c2741f7985f
+  tag: 0.14.5-hw5
+  digest: ""
 workspace: abox
+# Empty allows read-only access to any GitHub owner accessible by the token.
+githubAllowOwners: ""
 # Watch Applications (releases/application.yaml): a workload that is Ready
 # again closes its issues, which Warning events alone never could.
 watchApplications: true
@@ -16,6 +19,8 @@ task:
   # The same agent as an AX Task (an Agent Substrate actor, listed by AX Studio).
   enabled: true
   name: alwayson
+  # Pinned @sha256 digest for Agent Substrate Tasks (loaded via scripts/ate-load-image.py).
+  image: ""
   # A second, standing copy of the agent as a Task. Off: it calls the model
   # without traces. Spots are what Studio lists.
   standing: false
@@ -39,9 +44,9 @@ durable:
   temporal: temporal.temporal.svc.cluster.local:7233
   # Spots reach Temporal through the gateway; the egress gateway adds the key.
   agentTemporal: agentgateway-external.agentgateway-system.svc.cluster.local:443
-  # The model of the leader and the spots. Claude is reached by Workload
-  # Identity Federation (see scripts/seed.sh); the ids are not in this file.
-  model: claude-haiku-5-5
+  # The model of the leader and the spots. Gemini models use GEMINI_API_KEY
+  # natively (replaced by ATE egress gateway for spots).
+  model: gemini-3-flash-preview
   anthropicIssuer: https://alwayson.abox.internal
   # The loops on Temporal. Each pass is a sub-agent on ATE: reflection looks for
   # patterns in the issues that changed, reasoning builds knowledge from issues
@@ -72,6 +77,7 @@ durable:
   # failures, has a sub-agent propose one rule, and removes it again if it did
   # not help. off, propose (a person approves each rule: make rsi-approve) or apply.
   rsi:
+    enabled: false
     mode: propose
     interval: 15m
     egoURL: http://ego.ego.svc.cluster.local:8001/mcp

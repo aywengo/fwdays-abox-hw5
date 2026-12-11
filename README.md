@@ -2,6 +2,24 @@
 
 > One command. Full AI infrastructure.
 
+## Fwdays Always-on Agents — Lab 5 Submission
+
+Full architecture report, Mermaid state/workflow diagrams, live cluster verification proofs, and the 35-pattern Kafka SRE Temporal design guide live in **[HOMEWORK5.md](HOMEWORK5.md)**.
+
+### What Was Built & Verified
+
+- **Task 1 — Lecture 5 Full Demo Reproduction (`releases-temporal-demo:1.10.5`):**
+  - Upgraded `abox` to `releases-temporal-demo:1.10.5` with **Temporal**, **Matrix / Continuwuity + Cinny** (4 rooms: `#alwayson`, `#bus-rca`, `#bus-reflection`, `#bus-reasoning`), **ego `0.10.3`** OTLP traces, **Application controller `1.4.6`**, **x-ray `2.12.0`** (`map-abox-services` + shared `alwayson` tenant), and **Agent Substrate / `ax-pool`** (`gvisor-default`).
+  - Adapted `alwayson` for Apple Silicon (`linux/arm64`) and zero-secret **Gemini `v1beta` gVisor spots** (`gemini-3-flash-preview` via ATE egress gateway header injection), verified live `RCAWorkflow` (`ao-rca-*`), `ApplicationReady` auto-close on `make demo-fix`, and `ReflectionWorkflow` (`ao-reflection-*` saving `Pattern:` notes in `x-ray`).
+- **Task 2 (MAX Bonus) — Real Temporal Workflows (`StatusInWorkflow` + `KafkaSRERemediationWorkflow`):**
+  - **[alwayson/src/internal/durable/status_in.go](alwayson/src/internal/durable/status_in.go)** — `"status in 5 minutes"` implementing Pattern **#09 Updatable Timer**, Pattern **#05 Request-Response via Updates** (`reschedule` with validator including `"0s"` immediate trigger), `Query("status")`, and `Signal("cancel")`, wired to Web Chat (`POST /api/chat`), HTTP `/api/durable/status-in*`, Matrix `#alwayson`, and `x-ray`.
+  - **[alwayson/src/internal/durable/kafka_sre.go](alwayson/src/internal/durable/kafka_sre.go)** — 5-pattern Kafka SRE remediation workflow modeled on `aywengo/kafka-sre-ontology` & `kafka-sre-verifier-mcp`: **#02 Parallel Execution** (workload status + K8s events/logs + `x-ray` runbooks), **#19 Non-Retryable Errors** (`ksre` deterministic ontology & Kafka config-invariant gate failing on Attempt 1 with zero retries), **#14 Human-in-the-Loop Approval**, **#15 Saga Pattern** (LIFO reverse compensation rollback), and **#10 Polling External Services** (`Deployment` + `Application` readiness).
+  - Demo workload & Helm chart: [alwayson/demo/demo-kafka-sre.yaml](alwayson/demo/demo-kafka-sre.yaml), [alwayson/chart](alwayson/chart), and isolated runner [scripts/run-hw5.sh](scripts/run-hw5.sh).
+- **Task 3 — 35-Pattern Kafka SRE Temporal Selection Guide:**
+  - Practical mapping of all 35 patterns from Lecture 5's *Temporal Design Patterns for Triage* onto `aywengo/kafka-sre-agents`, `kafka-sre-harness-local`, `kafka-sre-verifier-mcp`, `kafka-sre-ontology`, and `OSO Kafka Backup Operator` in [HOMEWORK5.md](HOMEWORK5.md#4-task-3--selection-of-temporal-workflow-patterns-for-kafka-sre).
+
+---
+
 `make run` gives you a local Kubernetes cluster with everything an AI project needs: an AI-aware API gateway, a sandboxed agent runtime, agent evaluation, and agent memory — ready to use.
 
 ## What's included

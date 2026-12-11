@@ -1,6 +1,18 @@
 {
  "entries": [
   {
+   "name": "kafka-connect-orders",
+   "kind": "service",
+   "description": "Kafka Connect orders pipeline connector (Strimzi-style workload for Kafka SRE durable workflow demos).",
+   "tier": 1,
+   "domain": "kafka-sre",
+   "calls": [],
+   "attrs": {
+    "namespace": "default",
+    "blast_radius": "0.7"
+   }
+  },
+  {
    "name": "demo-web",
    "kind": "service",
    "description": "The demo application used to try out triage: a web server.",

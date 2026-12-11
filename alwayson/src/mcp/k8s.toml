@@ -1,0 +1,2 @@
+read_only = true
+cluster_provider_strategy = "disabled"

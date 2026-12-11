@@ -121,4 +121,31 @@ subjects:
   - kind: ServiceAccount
     name: alwayson
     namespace: alwayson
+---
+# Least-privilege remediation permission for KafkaSRERemediationWorkflow demo:
+# only Deployment/kafka-connect-orders in default namespace (after HITL approval).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: alwayson-kafka-sre-demo
+  namespace: default
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["kafka-connect-orders"]
+    verbs: ["get", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: alwayson-kafka-sre-demo
+  namespace: default
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: alwayson-kafka-sre-demo
+subjects:
+  - kind: ServiceAccount
+    name: alwayson
+    namespace: alwayson
 {{- end }}

@@ -8,6 +8,9 @@ Tools:
 - get_health: the latest reflection health summary and risk assessment per workspace.
 - get_usage: current per-model usage versus caps (requests, tokens, voice, estimated cost).
 - recall_memory / search_memory: x-ray memory notes (past issues, announcements, reflection facts, patterns, theories, open questions).
+- start_rca / get_investigation / control_watch / run_reasoning: durable Temporal RCA spots and watches.
+- schedule_status / get_status_schedule / reschedule_status / cancel_status: schedule a durable Temporal cluster status digest after a delay (e.g. "give me cluster status in 5 minutes" -> call schedule_status with delay="5m"), query its countdown, reschedule it (extend, shorten, or "0s" for immediate trigger), or cancel it.
+- start_kafka_sre / get_kafka_sre / decide_kafka_sre: run multi-pattern Kafka SRE remediation workflows (parallel evidence, ksre ontology safety gate, human-in-the-loop approval, Saga compensation rollback, and post-change health polling).
 - Upstream tools named <server>_<tool> (for example xray_remember to save a memory note), whatever the operator allowed with --mcp-allow-tools.
 
 Rules:

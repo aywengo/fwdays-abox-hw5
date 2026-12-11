@@ -13,7 +13,7 @@ data:
     metadata: {name: __NAME__, atespace: default}
     spec:
       profile:
-        image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
+        image: "{{ if .Values.task.image }}{{ .Values.task.image }}{{ else if .Values.image.digest }}{{ .Values.image.repository }}@{{ .Values.image.digest }}{{ else }}{{ .Values.image.repository }}:{{ .Values.image.tag }}{{ end }}"
         resources: {limits: {cpu: "500m", memory: "768Mi"}}
       gateway: {name: alwayson-agent}
       commands:
@@ -35,7 +35,11 @@ data:
       - --mcp-server=gh=cmd:github-mcp-server stdio --read-only
       - --mcp-allow-tools=k8s={{ .Values.durable.allowTools.k8s }}
       - --mcp-allow-tools=xray={{ .Values.durable.allowTools.xray }}
+      {{- if .Values.githubAllowOwners }}
+      - --github-allow-owners={{ .Values.githubAllowOwners }}
+      {{- end }}
       env:
+      - {name: GEMINI_API_KEY, value: replaced-by-egress}
       - {name: MCP_XRAY_TOKEN, value: replaced-by-egress}
       - {name: GITHUB_PERSONAL_ACCESS_TOKEN, value: replaced-by-egress}
       - {name: TEMPORAL_API_KEY, value: replaced-by-egress}

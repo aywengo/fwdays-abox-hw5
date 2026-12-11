@@ -1,0 +1,43 @@
+# Binaries
+/bin/
+/alwayson
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Coverage and test artefacts
+coverage.out
+coverage.html
+*.coverprofile
+
+# Go workspace (local only)
+go.work
+go.work.sum
+
+# Editor and OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+
+# Stale binary that was once committed next to main.go
+/cmd/alwayson/alwayson
+
+# Logs and local env (never commit secrets)
+*.log
+.env
+.env.*
+*.pem
+
+# Node (UI tests use plain ES modules; no install is required)
+node_modules/
+npm-debug.log*
+
+# Local kube / credential material if dropped in the tree
+*.kubeconfig
+kubeconfig
